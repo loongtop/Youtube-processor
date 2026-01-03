@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+yt-dlp[default]
+curl_cffi
+openai-whisper
+pyinstaller

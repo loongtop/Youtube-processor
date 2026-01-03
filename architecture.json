@@ -1,0 +1,36 @@
+{
+  "project": "YouTube Media Processor",
+  "stack": {
+    "backend": {
+      "language": "Python 3.10+",
+      "framework": "FastAPI",
+      "server": "Uvicorn",
+      "core_lib": "yt-dlp",
+      "async_engine": "asyncio"
+    },
+    "frontend": {
+      "language": "HTML5 / JavaScript (ES6+)",
+      "styling": "TailwindCSS (CDN for simplicity)",
+      "communication": "REST API / Polling"
+    },
+    "infrastructure": {
+      "os": "macOS",
+      "dependencies": ["ffmpeg", "python3"]
+    }
+  },
+  "modules": {
+    "api_server": {
+      "file": "backend/main.py",
+      "description": "FastAPI app serving static files and API endpoints."
+    },
+    "processor": {
+      "type": "Background Task",
+      "description": "Wraps yt-dlp in a thread pool (run_in_executor) to prevent blocking the event loop."
+    },
+    "state_manager": {
+      "type": "In-Memory Dict",
+      "description": "Stores job status (QUEUED, PROCESSING, COMPLETED, ERROR) keyed by UUID."
+    }
+  },
+  "data_flow": "User -> POST /queue -> UUID returned -> POLLING /status/{uuid} -> UI Updates -> GET /content/{file}"
+}

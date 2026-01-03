@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Media Processor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Outfit for modern, geometric look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .glass {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-[#0f111a] text-white min-h-screen overflow-hidden bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-900/40 via-[#0f111a] to-[#0f111a]">
+
+    <div class="flex h-screen relative">
+
+        <!-- Collapsible Sidebar -->
+        <div id="sidebar"
+            class="w-[320px] border-r border-white/5 flex flex-col glass sidebar-transition z-20 absolute md:relative h-full -translate-x-full md:translate-x-0 overflow-hidden">
+            <!-- Sidebar Header / Logo Area - Aligned with Main Header (h-20) -->
+            <div class="h-20 border-b border-white/5 flex items-center px-6 shrink-0 bg-white/5 backdrop-blur-md">
+                <div class="flex items-center gap-3 text-white/90">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-red-500/20">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold leading-none tracking-tight">YouTube</h2>
+                        <span class="text-[10px] font-medium text-white/50 tracking-widest uppercase">Processor</span>
+                    </div>
+                </div>
+
+                <!-- Mobile Close Button -->
+                <button onclick="toggleSidebar()" class="md:hidden ml-auto p-2 text-gray-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="historyList" class="flex-1 overflow-y-auto p-3 space-y-2">
+                <!-- History Items Injected Here -->
+            </div>
+
+            <div class="p-4 border-t border-white/5 text-xs text-center text-gray-500 font-medium tracking-wide">
+                PROCESSING ENGINE V0.1
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col relative transition-all duration-300">
+
+            <!-- Navbar / Header -->
+            <div class="h-20 border-b border-white/5 flex items-center justify-between px-6 glass z-10">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar()"
+                        class="p-2 rounded-lg hover:bg-white/5 text-gray-300 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <h1
+                        class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400 tracking-tight">
+                        YouTube Media Processor
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Content Scroll Area -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-10 scroll-smooth">
+                <div class="max-w-4xl mx-auto">
+
+                    <!-- Quick Add Card -->
+                    <div class="glass rounded-2xl p-6 mb-8 shadow-2xl shadow-black/20 ring-1 ring-white/5">
+                        <div class="flex flex-col md:flex-row gap-3">
+                            <div class="flex-1 relative group">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-gray-500 group-focus-within:text-blue-400 transition-colors"
+                                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                    </svg>
+                                </div>
+                                <input type="text" id="urlInput" placeholder="Paste YouTube link here..."
+                                    class="w-full bg-gray-900/50 border border-gray-700/50 text-white rounded-xl py-3 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all placeholder-gray-500"
+                                    onkeypress="if(event.key === 'Enter') submitUrl()">
+                            </div>
+
+                            <div class="flex gap-2">
+                                <select id="qualityInput"
+                                    class="bg-gray-900/50 border border-gray-700/50 text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all cursor-pointer hover:bg-gray-800">
+                                    <option value="best">4K Best</option>
+                                    <option value="1080p">1080p</option>
+                                    <option value="720p">720p</option>
+                                </select>
+
+                                <button onclick="submitUrl()"
+                                    class="bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-lg shadow-blue-500/20 active:scale-95 flex items-center gap-2">
+                                    <span>Download</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detail View Container -->
+                    <div id="detailView" class="min-h-[200px]">
+                        <div class="flex flex-col items-center justify-center h-64 text-gray-500/50">
+                            <svg class="w-16 h-16 mb-4 opacity-50" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z">
+                                </path>
+                            </svg>
+                            <p class="text-lg font-light">Ready to process media</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onclick="closeDeleteModal()">
+        </div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm p-6 scale-95 opacity-0 transition-all duration-200"
+            id="deleteModalContent">
+            <div class="glass rounded-2xl p-6 border border-white/10 shadow-2xl">
+                <h3 class="text-lg font-bold text-white mb-2">Delete Item</h3>
+                <p class="text-gray-400 text-sm mb-6">Do you want to delete this item? You can also choose to delete the
+                    downloaded files from disk.</p>
+
+                <div class="space-y-3">
+                    <button onclick="executeDelete(false)"
+                        class="w-full py-3 px-4 rounded-xl bg-gray-700/50 hover:bg-gray-700 text-gray-200 text-sm font-medium transition-colors border border-white/5">
+                        Remove from History Only
+                    </button>
+                    <button onclick="executeDelete(true)"
+                        class="w-full py-3 px-4 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 hover:text-red-100 text-sm font-medium transition-colors border border-red-500/20 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                            </path>
+                        </svg>
+                        Delete Files & History
+                    </button>
+                </div>
+
+                <button onclick="closeDeleteModal()"
+                    class="mt-4 w-full text-center text-xs text-gray-500 hover:text-gray-400 transition-colors">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="mobileOverlay" onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-10 hidden md:hidden"></div>
+
+    <script>
+        const API_BASE = '/api';
+        let selectedJobId = null;
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('mobileOverlay');
+
+        let jobToDelete = null;
+
+        function confirmDelete(id) {
+            jobToDelete = id;
+            const modal = document.getElementById('deleteModal');
+            const content = document.getElementById('deleteModalContent');
+            modal.classList.remove('hidden');
+            // Animation
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            const content = document.getElementById('deleteModalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                jobToDelete = null;
+            }, 200);
+        }
+
+        async function executeDelete(deleteFiles) {
+            if (!jobToDelete) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/jobs/${jobToDelete}?delete_files=${deleteFiles}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    if (selectedJobId === jobToDelete) {
+                        selectedJobId = null;
+                        document.getElementById('detailView').innerHTML = '<div class="flex flex-col items-center justify-center h-64 text-gray-500/50"><p>Select an item</p></div>';
+                    }
+                    closeDeleteModal();
+                    fetchStatus();
+                } else {
+                    alert("Failed to delete");
+                }
+            } catch (err) {
+                console.error("Delete failed", err);
+                alert("Error deleting item");
+            }
+        }
+
+        function toggleSidebar() {
+            // Desktop Toggle Logic
+            if (window.innerWidth >= 768) {
+                // Check current state via inline style or computed class
+                // We use checking width 0 to signify collapsed
+                const isCollapsed = sidebar.classList.contains('w-0');
+
+                if (isCollapsed) {
+                    // OPEN
+                    sidebar.classList.remove('w-0', '-translate-x-full', 'p-0');
+                    sidebar.classList.add('w-[320px]', 'md:translate-x-0');
+                    // Force style reset in case inline styles were used previously
+                    sidebar.style.width = '';
+                } else {
+                    // CLOSE
+                    sidebar.classList.remove('w-[320px]', 'md:translate-x-0');
+                    sidebar.classList.add('w-0', '-translate-x-full', 'p-0');
+                }
+            } else {
+                // Mobile Logic
+                const isHidden = sidebar.classList.contains('-translate-x-full');
+                if (isHidden) {
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden');
+                }
+            }
+        }
+
+        async function submitUrl() {
+            const input = document.getElementById('urlInput');
+            const qualityInput = document.getElementById('qualityInput');
+            const url = input.value.trim();
+            const quality = qualityInput.value;
+
+            if (!url) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/queue`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, quality })
+                });
+
+                if (response.ok) {
+                    const job = await response.json();
+                    input.value = '';
+                    selectedJobId = job.id;
+                    fetchStatus();
+                }
+            } catch (err) {
+                console.error("Failed to queue", err);
+                alert("Failed to queue video");
+            }
+        }
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const jobs = await response.json();
+
+                if (!selectedJobId && jobs.length > 0) {
+                    selectedJobId = jobs[0].id;
+                }
+
+                renderHistory(jobs);
+                renderDetailView(jobs);
+
+            } catch (err) {
+                console.error("Failed to fetch status", err);
+            }
+        }
+
+        function renderHistory(jobs) {
+            const listContainer = document.getElementById('historyList');
+
+            const html = jobs.map(job => {
+                const isSelected = job.id === selectedJobId;
+                const activeClasses = isSelected
+                    ? 'bg-blue-600/10 border-blue-500 shadow-[inset_0_0_10px_rgba(59,130,246,0.1)]'
+                    : 'border-transparent hover:bg-white/5 opacity-70 hover:opacity-100';
+
+                let dateStr = 'Just now';
+                if (job.created_at) dateStr = job.created_at.split(' ')[0] || job.created_at;
+
+                let displayTitle = job.title || job.url;
+                if (displayTitle.length > 40) displayTitle = displayTitle.substring(0, 40) + '...';
+
+                // Status Dot
+                let dotColor = 'bg-yellow-500';
+                if (job.status === 'completed') dotColor = 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]';
+                if (job.status === 'processing') dotColor = 'bg-blue-400 animate-pulse';
+                if (job.status === 'error') dotColor = 'bg-red-500';
+
+                return `
+                    <div onclick="selectJob('${job.id}')" 
+                         class="cursor-pointer p-3 rounded-xl border-l-2 transition-all group relative ${activeClasses}">
+                        <div class="font-medium text-sm text-gray-200 leading-snug break-words group-hover:text-white transition-colors">${displayTitle}</div>
+                        <div class="flex justify-between items-center mt-2.5">
+                            <span class="text-[10px] font-mono text-gray-500">${dateStr}</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="event.stopPropagation(); confirmDelete('${job.id}')" class="opacity-0 group-hover:opacity-100 p-1 text-gray-500 hover:text-red-400 transition-all hover:bg-white/10 rounded" title="Delete">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                                <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (listContainer.dataset.lastContent !== html) {
+                listContainer.innerHTML = html;
+                listContainer.dataset.lastContent = html;
+            }
+        }
+
+        function selectJob(id) {
+            selectedJobId = id;
+            fetchStatus();
+            // Close sidebar on mobile on select
+            if (window.innerWidth < 768) toggleSidebar();
+        }
+
+        function renderDetailView(jobs) {
+            const container = document.getElementById('detailView');
+
+            if (!jobs || jobs.length === 0) return;
+
+            const job = jobs.find(j => j.id === selectedJobId);
+            if (!job) {
+                if (selectedJobId) selectedJobId = jobs[0].id;
+                return;
+            }
+
+            const existingCard = document.getElementById(`job-card-${job.id}`);
+
+            if (existingCard) {
+                // UPDATE IN PLACE
+                updateElement(existingCard, '.status-text', (el) => {
+                    let text = job.status === 'processing' ? (job.progress > 0 ? `${job.progress}% Processing` : 'Processing') : job.status;
+                    el.innerText = text;
+                    // Update class for color
+                    el.className = `text-sm font-bold uppercase tracking-wider status-text ${job.status === 'completed' ? 'text-emerald-400' : (job.status === 'error' ? 'text-red-400' : 'text-blue-400')}`;
+                });
+
+                updateElement(existingCard, '.eta-text', el => el.innerText = job.eta || '');
+
+                const bar = existingCard.querySelector('.progress-bar-fill');
+                if (bar) bar.style.width = job.status === 'completed' ? '100%' : `${job.progress}%`;
+
+                const hasDownloadBtn = existingCard.querySelector('a[download]');
+                if (job.status === 'completed' && !hasDownloadBtn) {
+                    container.innerHTML = createDetailCard(job);
+                }
+
+            } else {
+                container.innerHTML = createDetailCard(job);
+            }
+        }
+
+        function updateElement(parent, selector, fn) {
+            const el = parent.querySelector(selector);
+            if (el) fn(el);
+        }
+
+        function createDetailCard(job) {
+            let statusColor = 'text-yellow-400';
+            let statusText = 'Pending...';
+            let progressWidth = '0%';
+            let actions = '';
+            let player = '';
+            let subtitleViewer = '';
+            let progressColor = 'from-blue-500 to-indigo-500';
+
+            if (job.status === 'processing') {
+                statusColor = 'text-blue-400 animate-pulse';
+                statusText = 'Processing...';
+                if (job.progress > 0) statusText = `${job.progress}%`;
+                progressWidth = `${job.progress}%`;
+            } else if (job.status === 'completed') {
+                statusColor = 'text-emerald-400';
+                statusText = 'Completed';
+                progressWidth = '100%';
+                progressColor = 'from-emerald-500 to-teal-500';
+
+                if (job.files.audio) {
+                    player = `
+                        <div class="my-6 p-4 glass-panel rounded-xl">
+                             <div class="flex items-center gap-2 mb-3 text-xs font-bold text-gray-500 uppercase tracking-widest">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+                                Audio Player
+                             </div>
+                            <audio controls class="w-full h-10 rounded-lg opacity-90 hover:opacity-100 transition-opacity">
+                                <source src="${job.files.audio}" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                    `;
+                    actions += `
+                        <a href="${job.files.audio}" download class="group bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/30 text-indigo-200 px-5 py-2.5 rounded-xl text-sm transition-all flex items-center gap-2 hover:scale-105">
+                             <span class="w-2 h-2 rounded-full bg-indigo-400 group-hover:shadow-[0_0_8px_rgba(129,140,248,0.8)] transition-shadow"></span> MP3
+                        </a>
+                    `;
+                }
+
+                if (job.files.subtitle) {
+                    subtitleViewer = `
+                        <div class="mt-6 glass-panel rounded-xl p-6 relative overflow-hidden group">
+                             <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-blue-500 to-purple-500"></div>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-sm font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                                     Subtitle
+                                </span>
+                                <div class="flex gap-2">
+                                    <button onclick="toggleSubtitle('sub-${job.id}', '${job.files.subtitle}')" class="text-xs bg-white/5 hover:bg-white/10 border border-white/5 px-3 py-1.5 rounded-lg text-white transition-colors">
+                                        View
+                                    </button>
+                                    <button onclick="copySubtitle('sub-${job.id}', '${job.files.subtitle}')" class="text-xs bg-white/5 hover:bg-white/10 border border-white/5 px-3 py-1.5 rounded-lg text-white transition-colors">
+                                        Copy
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="sub-${job.id}" class="hidden text-sm text-gray-300 font-serif leading-relaxed max-h-96 overflow-y-auto whitespace-pre-wrap p-4 bg-black/20 rounded-lg border border-white/5">Loading...</div>
+                        </div>
+                    `;
+                    actions += `
+                        <a href="${job.files.subtitle}" download class="group bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/30 text-blue-200 px-5 py-2.5 rounded-xl text-sm transition-all flex items-center gap-2 hover:scale-105">
+                             <span class="w-2 h-2 rounded-full bg-blue-400 group-hover:shadow-[0_0_8px_rgba(96,165,250,0.8)] transition-shadow"></span> Subtitle
+                        </a>
+                    `;
+                }
+
+                if (job.files.video) {
+                    actions += `
+                        <a href="${job.files.video}" download class="group bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/30 text-emerald-200 px-5 py-2.5 rounded-xl text-sm transition-all flex items-center gap-2 hover:scale-105">
+                             <span class="w-2 h-2 rounded-full bg-emerald-400 group-hover:shadow-[0_0_8px_rgba(52,211,153,0.8)] transition-shadow"></span> Video
+                        </a>
+                    `;
+                }
+            } else if (job.status === 'error') {
+                statusColor = 'text-red-500';
+                statusText = 'Failed';
+                actions = `<div class="text-red-300 text-sm mt-2 p-4 bg-red-900/20 rounded-xl border border-red-500/20 flex items-start gap-3">
+                    <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    ${job.error || 'Unknown Error'}
+                </div>`;
+            }
+
+            return `
+                <div id="job-card-${job.id}" class="max-w-4xl mx-auto slide-in">
+                    
+                    <div class="glass rounded-2xl p-8 shadow-2xl shadow-black/40 ring-1 ring-white/10 mb-8 relative overflow-hidden">
+                        <!-- Background Glow -->
+                        <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <h3 class="text-2xl font-bold text-white mb-6 leading-tight relative z-10">${job.title || job.url}</h3>
+                        
+                        <div class="flex justify-between items-end mb-3">
+                            <span class="${statusColor} text-sm font-bold uppercase tracking-wider status-text">${statusText}</span>
+                            <span class="text-xs text-gray-500 font-mono eta-text">${job.eta || ''}</span>
+                        </div>
+
+                        <!-- Premium Progress Bar -->
+                        <div class="w-full bg-gray-700/30 rounded-full h-2 overflow-hidden backdrop-blur-sm">
+                            <div class="bg-gradient-to-r ${progressColor} h-full rounded-full transition-all duration-700 ease-out progress-bar-fill shadow-[0_0_15px_rgba(59,130,246,0.6)]"
+                                style="width: ${progressWidth}"></div>
+                        </div>
+                        
+                        <div class="mt-8 flex flex-wrap items-center gap-3">
+                            ${actions ? `<span class="text-sm font-bold text-gray-400 uppercase tracking-wider mr-2">Download</span>${actions}` : ''}
+                        </div>
+                    </div>
+
+                    ${player}
+                    ${subtitleViewer}
+                </div>
+            `;
+        }
+
+        function cleanVttText(vtt) {
+            let lines = vtt.split('\n');
+            lines = lines.filter(line => !line.trim().startsWith('WEBVTT') && !line.includes('-->'));
+            return lines.map(l => l.trim()).filter(l => l).join('\n');
+        }
+
+        async function toggleSubtitle(id, url) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('hidden');
+            const currentText = el.textContent.trim();
+            console.log('Toggling subtitle:', id, 'Hidden:', el.classList.contains('hidden'), 'Text:', currentText);
+
+            if (!el.classList.contains('hidden') && (currentText === 'Loading...' || !currentText)) {
+                try {
+                    console.log('Fetching subtitle from', url);
+                    const r = await fetch(url);
+                    if (!r.ok) throw new Error('Network response was not ok');
+                    const t = await r.text();
+                    el.textContent = cleanVttText(t);
+                } catch (e) {
+                    console.error('Subtitle Error:', e);
+                    el.textContent = "Error loading subtitle: " + e.message;
+                }
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+
+            msgEl.textContent = message;
+
+            if (isError) {
+                toast.classList.remove('bg-emerald-500/90', 'border-emerald-400/20');
+                toast.classList.add('bg-red-500/90', 'border-red-400/20');
+            } else {
+                toast.classList.remove('bg-red-500/90', 'border-red-400/20');
+                toast.classList.add('bg-emerald-500/90', 'border-emerald-400/20');
+            }
+
+            toast.classList.remove('translate-x-full', 'opacity-0');
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+
+        async function copySubtitle(id, url) {
+            const el = document.getElementById(id);
+            let text = el ? el.textContent : "";
+            const currentText = text.trim();
+
+            if (!currentText || currentText === 'Loading...') {
+                try {
+                    const r = await fetch(url);
+                    if (!r.ok) throw new Error('Network response was not ok');
+                    const t = await r.text();
+                    text = cleanVttText(t);
+                    if (el) el.textContent = text;
+                } catch (e) { showToast("Error loading subtitle to copy", true); return; }
+            }
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast("Subtitle copied to clipboard!");
+            } catch (e) {
+                showToast("Failed to copy", true);
+            }
+        }
+
+        // ... (rest of the script) ...
+
+        setInterval(fetchStatus, 2000);
+        fetchStatus(); // Initial fetch
+        document.getElementById('urlInput').focus();
+    </script>
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed top-24 right-5 bg-emerald-500/90 backdrop-blur text-white px-6 py-3 rounded-xl shadow-2xl transform transition-all duration-300 translate-x-full opacity-0 z-50 flex items-center gap-3 border border-emerald-400/20">
+        <svg class="w-5 h-5 text-emerald-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toastMessage" class="font-medium tracking-wide">Action Successful</span>
+    </div>
+</body>
+
+</html>
